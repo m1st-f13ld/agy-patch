@@ -82,3 +82,7 @@ Run it manually with `agpatch health`.
 - `brew upgrade --cask antigravity-cli` overwrites the binary; the LaunchAgent
   reapplies the patch automatically, or run `agpatch apply` manually.
 - Backups live in `~/Library/Application Support/agpatch/backups`.
+
+## License
+
+MIT  see [LICENSE](LICENSE).
