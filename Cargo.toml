@@ -1,0 +1,15 @@
+[package]
+name = "agpatch"
+version = "0.2.0"
+edition = "2021"
+description = "Antigravity CLI eligibility patcher (macOS arm64), zero dependencies"
+
+[[bin]]
+name = "agpatch"
+path = "src/main.rs"
+
+[profile.release]
+opt-level = 2
+lto = true
+codegen-units = 1
+strip = true
