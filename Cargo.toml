@@ -2,7 +2,12 @@
 name = "agpatch"
 version = "0.2.0"
 edition = "2021"
+authors = ["mistfield"]
 description = "Antigravity CLI eligibility patcher (macOS arm64), zero dependencies"
+license = "MIT"
+repository = "https://github.com/m1st-f13ld/agy-patch"
+keywords = ["antigravity", "patcher", "macos", "arm64"]
+categories = ["command-line-utilities"]
 
 [[bin]]
 name = "agpatch"

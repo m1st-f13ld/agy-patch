@@ -2,29 +2,19 @@
 use std::collections::HashMap;
 use std::path::Path;
 
-#[derive(Clone)]
-pub struct Seg {
-    #[allow(dead_code)]
-    pub vmaddr: u64,
-    #[allow(dead_code)]
-    pub vmsize: u64,
-    pub fileoff: u64,
-    pub filesize: u64,
+struct Seg {
+    vmaddr: u64,
+    fileoff: u64,
 }
 
-#[derive(Clone)]
-pub struct Sect {
-    pub addr: u64,
-    pub size: u64,
-    pub off: u64,
+struct Sect {
+    addr: u64,
+    size: u64,
+    off: u64,
 }
 
-#[derive(Clone)]
 pub struct Meta {
-    pub segs: HashMap<String, Seg>,
-    pub sects: HashMap<(String, String), Sect>,
     pub funcs: Vec<(u64, u64, String)>,
-    pub addrs: Vec<u64>,
     pub base: u64,
     pub text_off: i64,
     pub text_end: i64,
@@ -117,13 +107,6 @@ impl GoBin {
         Self::parse(data)
     }
 
-    pub fn with_data(&self, data: Vec<u8>) -> GoBin {
-        GoBin {
-            data,
-            meta: self.meta.clone(),
-        }
-    }
-
     pub fn foff(&self, va: u64) -> i64 {
         va.wrapping_sub(self.meta.base) as i64
     }
@@ -165,19 +148,9 @@ impl GoBin {
                 if cmd == 0x19 {
                     let segname = cstr16(d, off + 8);
                     let vmaddr = rd_u64(d, off + 24)?;
-                    let vmsize = rd_u64(d, off + 32)?;
                     let fileoff = rd_u64(d, off + 40)?;
-                    let filesize = rd_u64(d, off + 48)?;
                     let nsects = rd_u32(d, off + 64)? as usize;
-                    segs.insert(
-                        segname.clone(),
-                        Seg {
-                            vmaddr,
-                            vmsize,
-                            fileoff,
-                            filesize,
-                        },
-                    );
+                    segs.insert(segname.clone(), Seg { vmaddr, fileoff });
                     let mut so = off + 72;
                     for _ in 0..nsects {
                         let sname = cstr16(d, so);
@@ -275,7 +248,6 @@ impl GoBin {
 
             let ftab = pcln_off + pcln_relative as usize;
             let mut funcs: Vec<(u64, u64, String)> = Vec::with_capacity(nfunc);
-            let mut addrs: Vec<u64> = Vec::with_capacity(nfunc);
             for i in 0..nfunc {
                 let entryoff = rd_u32(d, ftab + 8 * i)?;
                 let funcoff = rd_u32(d, ftab + 8 * i + 4)?;
@@ -292,15 +264,11 @@ impl GoBin {
                 }
                 let name = String::from_utf8_lossy(&d[p..e]).into_owned();
                 let start = ts + entryoff as u64;
-                addrs.push(start);
                 funcs.push((start, ts + endoff as u64, name));
             }
 
             Meta {
-                segs,
-                sects,
                 funcs,
-                addrs,
                 base,
                 text_off,
                 text_end,
