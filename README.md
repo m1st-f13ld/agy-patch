@@ -85,4 +85,4 @@ Run it manually with `agpatch health`.
 
 ## License
 
-MIT  see [LICENSE](LICENSE).
+MIT - see [LICENSE](LICENSE).
