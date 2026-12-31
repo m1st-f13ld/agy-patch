@@ -73,7 +73,7 @@ pub fn find_all(d: &[u8], needle: &[u8], from: usize, to: usize, align_base: usi
     let last = to - needle.len();
     let mut i = from;
     while i <= last {
-        if &d[i..i + needle.len()] == needle && (i - align_base) % 4 == 0 {
+        if &d[i..i + needle.len()] == needle && (i - align_base).is_multiple_of(4) {
             out.push(i);
         }
         i += 1;

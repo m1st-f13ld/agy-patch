@@ -176,7 +176,7 @@ fn analyze_free_tier_func(img: &GoBin, s: i64, e: i64, debug: bool) -> FtRes {
             continue;
         }
         let off26 = delta / 4;
-        if !(-(1i64 << 25) <= off26 && off26 < (1i64 << 25)) {
+        if !(-(1i64 << 25)..(1i64 << 25)).contains(&off26) {
             p += 4;
             continue;
         }
@@ -378,7 +378,7 @@ fn analyze_selected_tier(img: &GoBin, s: i64, e: i64) -> FtRes {
                 let delta = t - p;
                 if delta % 4 == 0 {
                     let off26 = delta / 4;
-                    if -(1i64 << 25) <= off26 && off26 < (1i64 << 25) {
+                    if (-(1i64 << 25)..(1i64 << 25)).contains(&off26) {
                         let pw = 0x1400_0000u32 | ((off26 as u32) & 0x03ff_ffff);
                         cbz_hits.push((p, pw.to_le_bytes().to_vec()));
                     }
